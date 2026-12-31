@@ -183,9 +183,12 @@ def main():
         return
 
     offset = 0
-    # GitHub schedules this every five minutes. Poll for just under five
-    # minutes so consecutive runs leave the smallest practical gap.
-    end = time.time() + 290
+    # Poll for almost the whole GitHub Actions job (about 5h45m) so the
+    # bot stays awake continuously; the next queued run takes over when
+    # this one ends. Telegram keeps unanswered messages, so the short
+    # restart gap loses nothing.
+    runtime = int(os.environ.get("BOT_RUNTIME_SECONDS", "20700"))
+    end = time.time() + runtime
     print("weather bot polling", flush=True)
     while time.time() < end:
         try:
